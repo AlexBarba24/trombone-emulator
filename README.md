@@ -5,8 +5,14 @@
 - DC/RS: P0.3
 - MOSI:  P0.1
 - SCK:   P0.10
+## Stepper Motor
+- EN:    P0.12
+- DIR:   P0.14
+- STEP:  P0.15
 
 # Peripherals Used
 
 ## LCD
 - SPI: USIC1_CH1
+## Stepper Motor
+- Timer: CCU40_CC40
