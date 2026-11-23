@@ -1,0 +1,5 @@
+HOSTNAME=Alexs-MacBook-Pro-1110.local
+PID=77019
+PIPE=/private/var/folders/6j/9s1jnhb53512c53yjb8mg11h0000gn/T/hcs-pipes/ff4c8ab7-385a-4076-bf85-f2d1f37ac52f
+LIBRARIES=/Users/alex/.modustoolbox/global/device-db/release-v4.41.0/props.json;/Users/alex/mtw/mtb_shared/mtb-xmclib-cat3/release-v4.7.0/props.json;
+USERNAME=alex

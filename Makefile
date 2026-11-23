@@ -144,6 +144,19 @@ POSTBUILD=
 #
 # This controls where automatic source code discovery looks for code.
 CY_APP_PATH=
+# SEARCH_CMSIS-DSP=../mtb_shared/CMSIS-DSP/v1.10.1
+# CY_IGNORE+=$(SEARCH_CMSIS-DSP)/Testing
+# CY_IGNORE+=$(SEARCH_CMSIS-DSP)/Examples
+# CY_IGNORE+=$(SEARCH_CMSIS-DSP)/PythonWrapper
+# CY_IGNORE+=$(SEARCH_CMSIS-DSP)/SDFTools
+# CY_IGNORE+=$(SEARCH_CMSIS-DSP)/Scripts
+# CY_IGNORE+=$(SEARCH_CMSIS-DSP)/cmsisdsp
+# CY_IGNORE+=$(SEARCH_CMSIS-DSP)/Source/TransformFunctions/TransformFunctions.c
+# CY_IGNORE+=$(SEARCH_CMSIS-DSP)/Source/TransformFunctions/TransformFunctionsF16.c
+# CY_IGNORE+=$(SEARCH_CMSIS-DSP)/Source/CommonTables/CommonTables.c
+# CY_IGNORE+=$(SEARCH_CMSIS-DSP)/ComputeLibrary
+# CY_IGNORE+=$(SEARCH_CMSIS-DSP)/Platforms
+
 
 # Relative path to the shared repo location.
 #
