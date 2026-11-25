@@ -40,8 +40,149 @@
 #include "cybsp.h"
 #include "cy_utils.h"
 
+#include <stdio.h>
+
 #include "TimeHandler.h"
 #include "NoteTracker.h"
+
+#define MAX_NOTES 5
+
+// List of the currently pressed notes.
+extern Note pressed_notes[MAX_NOTES];
+
+// Number of currently pressed notes.
+extern int num_pressed;
+
+
+int _write(int file, char *ptr, int len)
+{
+   (void)file;
+   for (int i = 0; i < len; i++){
+       if (ptr[i] == '\n'){
+           XMC_UART_CH_Transmit(CYBSP_DEBUG_UART_HW, '\r');
+       }
+       XMC_UART_CH_Transmit(CYBSP_DEBUG_UART_HW, ptr[i]);
+   }
+   return len;
+}
+
+static void print_note(Note n)
+{
+    switch(n)
+    {
+        case NOTE_NONE:
+            printf("NOTE_NONE");
+            break;
+
+        case NOTE_FNAT_2:
+            printf("NOTE_FNAT_2");
+            break;
+
+        case NOTE_GFLAT_2:
+            printf("NOTE_GFLAT_2");
+            break;
+
+        case NOTE_GNAT_2:
+            printf("NOTE_GNAT_2");
+            break;
+
+        case NOTE_AFLAT_2:
+            printf("NOTE_AFLAT_2");
+            break;
+
+        case NOTE_ANAT_2:
+            printf("NOTE_ANAT_2");
+            break;
+
+        case NOTE_BFLAT_2:
+            printf("NOTE_BFLAT_2");
+            break;
+
+        case NOTE_BNAT_2:
+            printf("NOTE_BNAT_2");
+            break;
+
+        case NOTE_CNAT_3:
+            printf("NOTE_CNAT_3");
+            break;
+
+        case NOTE_DFLAT_3:
+            printf("NOTE_DFLAT_3");
+            break;
+
+        case NOTE_DNAT_3:
+            printf("NOTE_DNAT_3");
+            break;
+
+        case NOTE_EFLAT_3:
+            printf("NOTE_EFLAT_3");
+            break;
+
+        case NOTE_ENAT_3:
+            printf("NOTE_ENAT_3");
+            break;
+
+        case NOTE_FNAT_3:
+            printf("NOTE_FNAT_3");
+            break;
+
+        case NOTE_GFLAT_3:
+            printf("NOTE_GFLAT_3");
+            break;
+
+        case NOTE_GNAT_3:
+            printf("NOTE_GNAT_3");
+            break;
+
+        case NOTE_AFLAT_3:
+            printf("NOTE_AFLAT_3");
+            break;
+
+        case NOTE_ANAT_3:
+            printf("NOTE_ANAT_3");
+            break;
+
+        case NOTE_BFLAT_3:
+            printf("NOTE_BFLAT_3");
+            break;
+
+        case NOTE_BNAT_3:
+            printf("NOTE_BNAT_3");
+            break;
+
+        case NOTE_CNAT_4:
+            printf("NOTE_CNAT_4");
+            break;
+
+        case NOTE_DFLAT_4:
+            printf("NOTE_DFLAT_4");
+            break;
+
+        case NOTE_DNAT_4:
+            printf("NOTE_DNAT_4");
+            break;
+
+        case NOTE_EFLAT_4:
+            printf("NOTE_EFLAT_4");
+            break;
+
+        case NOTE_ENAT_4:
+            printf("NOTE_ENAT_4");
+            break;
+
+        case NOTE_FNAT_4:
+            printf("NOTE_FNAT_4");
+            break;
+
+        default: 
+
+            printf("UNKNOWN NOTE");
+            break;
+    }
+
+}
+
+
 
 int main(void)
 {
@@ -66,40 +207,32 @@ int main(void)
 
     // uint32_t start = TimeHandler_get_timestamp();
 
+    int last_num_pressed = 1;
+
     while (1)
     {
-        if(is_note_being_played() != 0)
-        {
-            XMC_GPIO_SetOutputHigh(P5_9);
-        }
-        else
-        {
-            XMC_GPIO_SetOutputLow(P5_9);
-        }
-
         // uint32_t now = TimeHandler_get_timestamp();
 
-        // uint32_t elapsed = 
-        //     TimeHandler_calc_interval(
-        //         start,
-        //         now);
+        // if(TimeHandler_calc_interval(start, now) >= 300)
+        if(last_num_pressed != num_pressed)
+        {
+            last_num_pressed = num_pressed;
+            // start = now;
 
-        // if(elapsed >= 500)
-        // {
-        //     start = now;
+            printf("\n\n");
 
-        //     if(led_on)
-        //     {
-        //         led_on = false;
-        //         XMC_GPIO_SetOutputLow(P5_9);
-        //     }
-        //     else
-        //     {
-        //         led_on = true;
-        //         XMC_GPIO_SetOutputHigh(P5_9);
-        //     }
-        // }
+            if(num_pressed == 0)
+            {
+                printf("No notes pressed\n");
+                continue;
+            }
 
+            for(int i = 0; i < num_pressed; ++i)
+            {
+                print_note(pressed_notes[i]);
+                printf("\n");
+            }
+        }
     }
 }
 

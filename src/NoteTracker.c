@@ -1,8 +1,5 @@
 // Tracks which Note is played, and how long.
 
-#ifndef NOTETRACKER_H
-#define NOTETRACKER_H
-
 #include <stdint.h>
 #include <xmc_uart.h>
 
@@ -13,13 +10,16 @@
 #define MAX_NOTES 5
 
 // List of the currently pressed notes.
-static Note pressed_notes[MAX_NOTES];
+Note pressed_notes[MAX_NOTES];
 
 // Number of currently pressed notes.
-static int num_pressed = 0;
+int num_pressed = 0;
 
 // Timestamp when the main Note started.
 static uint32_t main_note_start = 0;
+
+volatile uint8_t debug_bytes[256];
+volatile uint32_t debug_count = 0;
 
 /**
  * @brief Scans the pressed notes array to find if a Note is pressed. If it is,
@@ -47,21 +47,13 @@ static int find_pressed_note(Note n)
  */
 static void erase_note_from_arr(int idx)
 {
-    // Invalid idx.
-    if(idx < 0 || idx >= num_pressed) { return; }
+   if (idx < 0 || idx >= num_pressed) { return; }
 
-    // Index is at the end of the Array.
-    if(idx == num_pressed - 1) 
-    { 
-        --num_pressed; 
-        return;
-    }
-
-    for(int i = idx; i < num_pressed - 1; ++i)
+    for (int i = idx; i < num_pressed - 1; ++i)
     {
-        pressed_notes[idx] = pressed_notes[idx + 1];
+        pressed_notes[i] = pressed_notes[i + 1];
     }
-    
+
     --num_pressed;
 }
 
@@ -73,15 +65,16 @@ static void erase_note_from_arr(int idx)
  */
 static void add_note_to_arr(Note n)
 {
-    if(num_pressed == MAX_NOTES) { return; }
+    if (num_pressed == MAX_NOTES) { return; }
 
-    // Shift each Note forward by one to make room at the 0th idx.
-    for(int i = 0; i < num_pressed; ++i)
+    // We need to iterate backwards and copy forward so we do not delete Notes.
+    for (int i = num_pressed; i > 0; --i)
     {
-        pressed_notes[i + 1] = pressed_notes[i];
+        pressed_notes[i] = pressed_notes[i - 1];
     }
 
     pressed_notes[0] = n;
+    ++num_pressed;
 }
 
 /**
@@ -127,24 +120,22 @@ static void main_note_stopped()
  */
 static void on_note_press(Note n)
 {
-    // Either this is not a Note we care about or we don't have the capacity to
-    // track any more Notes.
-    if(n == NOTE_NONE || num_pressed == MAX_NOTES) { return; }
+    if (n == NOTE_NONE || num_pressed == MAX_NOTES) { return; }
 
-    // If there is a main Note already making noise, we want to flag that it has
-    // ended as this new Note that is pressed will become the main Note.
-    if(num_pressed != 0)
+    // Ignore notes that are already pressed. Not sure how this could happen,
+    // but in case it does?
+    if (find_pressed_note(n) != -1) { return; }
+
+    // Stop the current main note if one exists.
+    if (num_pressed != 0)
     {
         main_note_stopped();
-        // We don't erase the main Note since it's still pressed, we just 
-        // shift it back and insert the new main Note at the beginning.
     }
 
-    // Inserts the new Note at the 0th index, becoming the main Note.
+    // Insert the new note at the front.
     add_note_to_arr(n);
 
-    // The newly pressed Note is now at the front of the pressed Notes array.
-    // We now flag that there is a new main Note being played.
+    // Start the new main note, which is at the 0th index now.
     main_note_started();
 }
 
@@ -153,28 +144,23 @@ static void on_note_press(Note n)
  */
 static void on_note_depress(Note n)
 {
-    // Either this is not a Note we care about or there are no Notes being 
-    // played.
-    if(n == NOTE_NONE || num_pressed == 0) {}
+    if (n == NOTE_NONE || num_pressed == 0) { return; }
 
     const int note_idx = find_pressed_note(n);
 
-    // Invalid index, Note is not one we recognized being pressed.
-    if(note_idx < 0 || note_idx >= MAX_NOTES) { return; }
+    if (note_idx < 0) { return; }
 
-    // This is a valid index, this Note is currently pressed.
-
-    // If this is the main Note.
-    if(note_idx == 0)
+    // If we're releasing the main note, flag that it has stopped.
+    if (note_idx == 0)
     {
         main_note_stopped();
     }
 
     erase_note_from_arr(note_idx);
 
-    // If after erasing the main Note, there is still a Note being pressed, 
-    // start it as the main Note.
-    if(num_pressed != 0)
+    // Start a new main note only if the previous main note
+    // was released and another note is still pressed.
+    if (note_idx == 0 && num_pressed != 0)
     {
         main_note_started();
     }
@@ -189,17 +175,8 @@ int NoteTracker_init()
     return 0;
 }
 
-// Represents the types of data bytes that MIDI sends over a transcation. A 
-// MIDI transaction consists of 3 bytes: Command -> Note -> Velocity. 
-typedef enum
-{
-    MIDI_BYTETYPE_COMMAND,
-    MIDI_BYTETYPE_NOTE,
-    MIDI_BYTETYPE_VELOCITY
-} MIDI_ByteType;
-
 /**
- * @brief IRS when a UART transaction is received.
+ * @brief ISR when a UART transaction is received.
  */
 void USIC0_0_IRQHandler(void)
 {
@@ -208,44 +185,106 @@ void USIC0_0_IRQHandler(void)
         XMC_UART_CH_STATUS_FLAG_RECEIVE_INDICATION
     );
 
-    static Note last_read_note = NOTE_NONE;
-    static MIDI_ByteType next_expected_byte = MIDI_BYTETYPE_COMMAND;
-
     const uint8_t received_UART_byte = 
         (uint8_t)XMC_UART_CH_GetReceivedData(XMC_UART0_CH1);
 
-    // If we are expecting a command byte.
-    if(next_expected_byte == MIDI_BYTETYPE_COMMAND)
+    // Ignore any "system real-time" messages as they don't have anything to do
+    // with note presses.
+    if (received_UART_byte >= 0xF8) { return; }
+
+    if(debug_count < 256)
     {
-        // Flag that we are now waiting for a Note byte next.
-        next_expected_byte = MIDI_BYTETYPE_NOTE;
+        debug_bytes[debug_count++] = received_UART_byte;
+    }
+
+    // MIDI sends two types of bytes: Status and Data bytes. Status bytes 
+    // specify what message is being transmitted, while Data bytes are the data
+    // of such message.
+
+    // Status bytes can come in three categories: 
+    //  - Channel messages: Specifies the MIDI command and channel of this 
+    //      message. We only care about 0x90(Note on/off depending on the 
+    //      velocity) and 0x80 (Note explicit off) 
+    //  - System Real-time: Communicates time sensitive informaiton independent
+    //      of channel. Their transactions do not contain data bytes, they are 
+    //      single byte transactions.
+    //  - System Common: Device specific messages? We aren't really encountering
+    //      these but I think we need to handle them just in case they come up
+    //      as they can pop up between note transactions.
+
+    // The most recent channel status byte we received. This is important when
+    // we received running status transmissions that rely on the previously 
+    // communicated status.
+    static uint8_t running_status = 0;
+
+    // The bytes received during this MIDI transaction.
+    static uint8_t data_bytes[2];
+
+    // Number of bytes received during this MIDI transaction.
+    static uint8_t data_count = 0;
+
+    // If the received byte is a status byte (Status byte has the 8th bit as 1)
+    if (received_UART_byte & 0x80)
+    {
+        data_count = 0;
+
+        // Anything above 0xF0 is a System Common and SysEx message? Those 
+        // cancel our running status.
+        if (received_UART_byte >= 0xF0)
+        {
+            running_status = 0;
+            return;
+        }
+
+        // We have successfully received a new running status byte, update it.
+        running_status = received_UART_byte;
         return;
     }
 
-    // If we are expecting a note byte.
-    if(next_expected_byte == MIDI_BYTETYPE_NOTE)
-    {
-        next_expected_byte = MIDI_BYTETYPE_VELOCITY;
+    // Ignore data bytes if we have no valid running status.
+    if (running_status == 0) { return; }
 
-        // If the note being played is outside our range of notes.
-        if(received_UART_byte < NOTE_FNAT_2 || 
-            received_UART_byte > NOTE_FNAT_4) {  last_read_note = NOTE_NONE; }
-        else { last_read_note = (Note)received_UART_byte; }
-        return;
+    // If we get here, we have a valid running status and our received byte is
+    // a Data byte.
+
+    // Get the command of the running status, we're ignoring channel... :)
+    const uint8_t command = running_status & 0xF0;
+
+    // We only care about Note on/off or Note explicit off commands.
+    if (command != 0x90 && command != 0x80) { return; }
+
+    // Add this data byte to the full transaction bytes.
+    data_bytes[data_count++] = received_UART_byte;
+
+    // Wait until both data bytes have been received.
+    
+    // We need to wait until we get the next data byte of this message.
+    if (data_count < 2) { return; }
+
+    // We have collected all the data bytes of this transaction, reset the 
+    // counter for the next transaction.
+    data_count = 0;
+
+    // The note value of this message.
+    const uint8_t note_val = data_bytes[0];
+
+    // The velocity of this message.
+    const uint8_t velocity = data_bytes[1];
+
+    // If this note is out of range, we don't care about it.
+    if (note_val < NOTE_FNAT_2 || note_val > NOTE_FNAT_4) { return; }
+
+    // This is a valid note.
+
+    // If this is an explicit Note off command or a Note on with 0 velocity.
+    if (command == 0x80 || velocity == 0)
+    {
+        on_note_depress((Note)note_val);
     }
 
-    // We are expecting a velocity byte.
-
-    // Flag that we are waiting for another command byte next as we are 
-    // finished with this transaction.
-    next_expected_byte = MIDI_BYTETYPE_COMMAND;
-
-    // If the velocity is 0, this is a released Note.
-    received_UART_byte == 0 ? 
-        on_note_depress(last_read_note) : 
-        on_note_press(last_read_note);
+    // This is a Note on command with non zero velocity.
+    else
+    {
+        on_note_press((Note)note_val);
+    }
 };
-
-
-
-#endif
