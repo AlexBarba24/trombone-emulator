@@ -1,7 +1,9 @@
 
+#include "audio.h"
 #include "arm_math_types.h"
 #include "cy_utils.h"
 #include "cybsp.h"
+#include "trombone_samples.h"
 #include "xmc_dma.h"
 #include <arm_math.h>
 #include <stdint.h>
@@ -10,9 +12,6 @@
 #define NUM_CARDS 5
 #define DAC_ZERO 2048
 #define FADE_BUF_LEN 1024
-#define ATTACK_LEN 1024
-#define SUSTAIN_LEN 8192
-#define TRAIL_LEN 1024
 
 uint16_t fade_buf[2][BLOCK_LEN];
 uint16_t next_fade_buf = 0;
@@ -21,13 +20,6 @@ uint16_t silence[BLOCK_LEN];
 uint16_t cos_fade[FADE_BUF_LEN];
 
 XMC_DMA_LLI_t cards[NUM_CARDS];
-const uint16_t *next_note;
-bool release_note;
-typedef struct {
-  uint16_t attack[ATTACK_LEN];
-  uint16_t sustain[SUSTAIN_LEN];
-  uint16_t trail[TRAIL_LEN];
-} note_t;
 
 typedef struct {
   const uint16_t *root;
@@ -36,6 +28,9 @@ typedef struct {
 
 note_state_t curr_note;
 note_state_t prev_note;
+
+const uint16_t *next_note;
+bool release_note;
 
 const uint16_t *nextBlock(note_state_t *block) {
   if (!block->root)
@@ -74,11 +69,11 @@ void audioInit() {
   }
 }
 
-void play_note(const uint16_t *note) { next_note = note; }
+void play_note(Note note) { next_note = (const uint16_t *)get_note(note); }
 void note_off() { release_note = true; }
 
 // Interrupt when DMA finishes a block
-void gpdma_0_ch_0_EventHandler() {
+void gpdma_0_ch_1_EventHandler() {
   XMC_DMA_CH_ClearEventStatus(XMC_DMA0, 0,
                               XMC_DMA_CH_EVENT_BLOCK_TRANSFER_COMPLETE);
 
