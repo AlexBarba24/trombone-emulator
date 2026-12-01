@@ -134,8 +134,8 @@
                         <Param id="mc_shadow_tx_function" value="XMC_CCU4_SLICE_MCMS_ACTION_TRANSFER_PR_CR"/>
                     </Parameters>
                 </Personality>
-                <Personality template="xmc_ccu4" version="2.0" instance="GvnEAeFS538">
-                    <Block location="ccu4[0].ch[1]" locked="true"/>
+                <Personality template="xmc_ccu4" version="2.0" instance="Nxg7qe7jVH8">
+                    <Block location="ccu4[0].ch[2]" locked="true"/>
                     <Parameters>
                         <Param id="automatic_shadow_transfer_request_on_compare_write" value="false"/>
                         <Param id="automatic_shadow_transfer_request_on_dither_write" value="false"/>
@@ -231,7 +231,7 @@
                         <Param id="amplitude_noise_selection" value="6"/>
                         <Param id="clock_selection_pattern" value="0"/>
                         <Param id="clock_selection_single_selection" value="0"/>
-                        <Param id="dac_start_after_init" value="false"/>
+                        <Param id="dac_start_after_init" value="true"/>
                         <Param id="desired_frequency_expert_range" value="2000"/>
                         <Param id="desired_frequency_ramp_range" value="2000"/>
                         <Param id="desired_frequency_range" value="2000"/>
@@ -258,7 +258,7 @@
                         <Param id="pattern_selection" value="Sine"/>
                         <Param id="shift_value_in_bits_expert_range" value="0"/>
                         <Param id="shiftbits_single_value_expert_check" value="false"/>
-                        <Param id="sign_selection" value="0"/>
+                        <Param id="sign_selection" value="1"/>
                         <Param id="start_mode_selection" value="0"/>
                         <Param id="sync_with_clock_check" value="false"/>
                         <Param id="use_average_offset_noise_check" value="false"/>
@@ -531,7 +531,7 @@
             </BlockConfig>
             <Netlist>
                 <Net>
-                    <Port name="ccu4[0].ch[1].sr0[0]"/>
+                    <Port name="ccu4[0].ch[2].sr0[0]"/>
                     <Port name="gpdma[0].ch[1].dest_per[0]"/>
                 </Net>
                 <Net>

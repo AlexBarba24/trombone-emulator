@@ -39,8 +39,10 @@
 
 #include "NoteDef.h"
 #include "audio.h"
+#include "audio_test.h"
 #include "cy_utils.h"
 #include "cybsp.h"
+#include "xmc_common.h"
 
 int main(void) {
   cy_rslt_t result;
@@ -51,8 +53,9 @@ int main(void) {
     CY_ASSERT(0);
   }
 
-  play_note(NOTE_AFLAT_2);
+  audioInit();
 
+  song_test();
   for (;;) {
   }
 }
