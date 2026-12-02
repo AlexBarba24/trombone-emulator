@@ -9,6 +9,9 @@
 
 #include "LCD_control.h"
 
+#include "audio.h"
+#include "stepper.h"
+
 
 #define MAX_PRESSED_NOTES 5
 #define MAX_NOTE_EVENTS 30
@@ -140,6 +143,8 @@ static void invoke_noteon_callbacks(void)
 
     main_note_invoked = true;
     startNote(note, main_note_start);
+    play_note(note);
+    stepper_move_note(note);
 }
 
 static void invoke_noteoff_callbacks(void)
@@ -150,6 +155,7 @@ static void invoke_noteoff_callbacks(void)
 
     main_note_invoked = false;
     endNote();
+    note_off();
 }
 
 /**
