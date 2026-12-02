@@ -182,7 +182,22 @@ static void print_note(Note n)
 
 }
 
+typedef enum
+{
+    NOTE_EVENTTYPE_PRESSED,
+    NOTE_EVENTTYPE_RELEASED,
+    NOTE_EVENTTYPE_NONE
+} NoteEventType;
 
+typedef struct
+{
+    Note note;
+    NoteEventType event_type;
+} NoteEvent;
+
+#define MAX_NOTE_EVENTS 30
+extern NoteEvent events[MAX_NOTE_EVENTS];
+extern int num_events;
 
 int main(void)
 {
@@ -209,8 +224,38 @@ int main(void)
 
     int last_num_pressed = 1;
 
+    int last_num_event = 0;
+
     while (1)
     {
+        NoteTracker_update();
+        XMC_Delay(5);
+
+        // if(last_num_event != num_events)
+        // {
+        //     last_num_event = num_events;
+
+        //     for(int i = 0; i < num_events; ++i)
+        //     {
+        //         const NoteEvent *event = &events[i];
+
+        //         if(event->event_type == NOTE_EVENTTYPE_PRESSED)
+        //         {
+        //             printf("Note press: ");
+        //             print_note(event->note);
+        //             printf("\n");
+        //         }
+        //         else if(event->event_type == NOTE_EVENTTYPE_RELEASED)
+        //         {
+        //             printf("Note release: ");
+        //             print_note(event->note);
+        //             printf("\n");
+        //         }
+        //     }
+        //     printf("\n\n");
+
+        // }
+
         // uint32_t now = TimeHandler_get_timestamp();
 
         // if(TimeHandler_calc_interval(start, now) >= 300)

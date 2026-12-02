@@ -18,8 +18,58 @@ int num_pressed = 0;
 // Timestamp when the main Note started.
 static uint32_t main_note_start = 0;
 
-volatile uint8_t debug_bytes[256];
-volatile uint32_t debug_count = 0;
+// volatile uint8_t debug_bytes[256];
+// volatile uint32_t debug_count = 0;
+
+typedef enum
+{
+    NOTE_EVENTTYPE_PRESSED,
+    NOTE_EVENTTYPE_RELEASED,
+    NOTE_EVENTTYPE_NONE
+} NoteEventType;
+
+typedef struct
+{
+    Note note;
+    NoteEventType event_type;
+} NoteEvent;
+
+// #define MAX_NOTE_EVENTS 30
+// NoteEvent events[MAX_NOTE_EVENTS];
+// int num_events = 0;
+
+// Circular buffer with a read and write index for the main thread to read 
+// events and UART interrupts to write events.
+#define MAX_NOTE_EVENTS 30
+static volatile NoteEvent events[MAX_NOTE_EVENTS];
+
+static volatile int event_write_idx = 0;
+static volatile int event_read_idx = 0;
+
+
+static void register_event(
+    NoteEventType event_type,
+    Note note)
+{
+    const int next_write_idx = (event_write_idx + 1) % MAX_NOTE_EVENTS;
+
+    // The circular buffer is full, we can't add anymore events.
+    if(next_write_idx == event_read_idx)
+    {       
+        // Note sure what to do about this... simply ignore for now
+        return;
+    }
+
+    // Write a new event
+
+    volatile NoteEvent *new_event = &events[event_write_idx];
+    new_event->event_type = event_type;
+    new_event->note = note;
+
+    event_write_idx = next_write_idx;
+    // new_event->note = note;
+}
+
 
 /**
  * @brief Scans the pressed notes array to find if a Note is pressed. If it is,
@@ -175,6 +225,41 @@ int NoteTracker_init()
     return 0;
 }
 
+void NoteTracker_update(void)
+{
+    // Consume events until we've read each added event. This will work even if
+    // an interrupt adds an event while we're reading.
+    while(event_read_idx != event_write_idx)
+    {
+        // This is "Direct Memory Barrier". We need to do this here so that 
+        // we do not read the event before the while loop check executes
+        __DMB();
+
+        // Copy the event instead of storing a pointer to it so that we have 
+        // the data here, and after advancing the event_read_idx later in the 
+        // function the ISR can freely write the event at this index without 
+        // modifying the data we're about to read.
+        const NoteEvent event = events[event_read_idx];
+
+        // We need to blocking here to enforce reading an event BEFORE the read
+        // index is updated. If an interrupt happens in between some special
+        // compiler ordered events, we can have syncronization issues.
+        __DMB();
+
+        event_read_idx = (event_read_idx + 1) % MAX_NOTE_EVENTS;
+
+        if(event.event_type == NOTE_EVENTTYPE_PRESSED)
+        {
+            on_note_press(event.note);
+        }
+        else if(event.event_type == NOTE_EVENTTYPE_RELEASED)
+        {
+            on_note_depress(event.note);
+        }
+
+    }
+}
+
 /**
  * @brief ISR when a UART transaction is received.
  */
@@ -192,10 +277,10 @@ void USIC0_0_IRQHandler(void)
     // with note presses.
     if (received_UART_byte >= 0xF8) { return; }
 
-    if(debug_count < 256)
-    {
-        debug_bytes[debug_count++] = received_UART_byte;
-    }
+    // if(debug_count < 256)
+    // {
+    //     debug_bytes[debug_count++] = received_UART_byte;
+    // }
 
     // MIDI sends two types of bytes: Status and Data bytes. Status bytes 
     // specify what message is being transmitted, while Data bytes are the data
@@ -279,12 +364,18 @@ void USIC0_0_IRQHandler(void)
     // If this is an explicit Note off command or a Note on with 0 velocity.
     if (command == 0x80 || velocity == 0)
     {
-        on_note_depress((Note)note_val);
+        // on_note_depress((Note)note_val);
+        register_event(
+            NOTE_EVENTTYPE_RELEASED,
+            (Note)note_val);
     }
 
     // This is a Note on command with non zero velocity.
     else
     {
-        on_note_press((Note)note_val);
+        // on_note_press((Note)note_val);
+        register_event(
+            NOTE_EVENTTYPE_PRESSED,
+            (Note)note_val);
     }
 };
