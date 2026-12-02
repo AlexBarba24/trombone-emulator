@@ -6,9 +6,9 @@
 
 void startNote(Note pitch, uint32_t time);
 
-void updateNote(uint32_t time);
+void updateNote();
 
-void endNote(uint32_t time);
+void endNote();
 
 void setTempo(uint16_t bpm);
 

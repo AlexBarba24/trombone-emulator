@@ -14,6 +14,8 @@
  */
 int NoteTracker_init(void);
 
+void NoteTracker_update(void);
+
 // int is_note_being_played(void);
 
 #endif

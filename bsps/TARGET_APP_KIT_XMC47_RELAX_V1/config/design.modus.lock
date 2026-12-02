@@ -1,5 +1,5 @@
 HOSTNAME=MSI
-PID=25316
-PIPE=\\.\PIPE\3459c231-ca47-4707-a115-ce2dd246d12c
-LIBRARIES=C:/Users/Gabe Jozwik/.modustoolbox/global/device-db/release-v4.41.0/props.json;C:/EECS373_labs/Lab7/mtb_shared/mtb-xmclib-cat3/release-v4.7.0/props.json;
+PID=9096
+PIPE=\\.\PIPE\9ee5c329-0c1b-4d78-8211-d8eeb73b4aa6
+LIBRARIES=C:/EECS373_labs/Lab7/mtb_shared/mtb-xmclib-cat3/release-v4.7.0/props.json;C:/Users/Gabe Jozwik/.modustoolbox/global/device-db/release-v4.41.0/props.json;
 USERNAME=Gabe Jozwik

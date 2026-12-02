@@ -7,10 +7,15 @@
 #include "NoteDef.h"
 #include "TimeHandler.h"
 
-#define MAX_NOTES 5
+#include "LCD_control.h"
+
+
+#define MAX_PRESSED_NOTES 5
+#define MAX_NOTE_EVENTS 30
+#define HOLDTIME_THRESHOLD 10
 
 // List of the currently pressed notes.
-Note pressed_notes[MAX_NOTES];
+Note pressed_notes[MAX_PRESSED_NOTES];
 
 // Number of currently pressed notes.
 int num_pressed = 0;
@@ -18,8 +23,60 @@ int num_pressed = 0;
 // Timestamp when the main Note started.
 static uint32_t main_note_start = 0;
 
-volatile uint8_t debug_bytes[256];
-volatile uint32_t debug_count = 0;
+// Whether the currently tracked main note has invoked the other systems. We use
+// this variable to know if we need to invoke the other systems when the main 
+// note has been stopped, since they had previously been invoked that the note 
+// has been started.
+static bool main_note_invoked = false;
+
+typedef enum
+{
+    NOTE_EVENTTYPE_PRESSED,
+    NOTE_EVENTTYPE_RELEASED,
+    NOTE_EVENTTYPE_NONE
+} NoteEventType;
+
+typedef struct
+{
+    Note note;
+    NoteEventType event_type;
+} NoteEvent;
+
+// #define MAX_NOTE_EVENTS 30
+// NoteEvent events[MAX_NOTE_EVENTS];
+// int num_events = 0;
+
+// Circular buffer with a read and write index for the main thread to read 
+// events and UART interrupts to write events.
+static volatile NoteEvent events[MAX_NOTE_EVENTS];
+
+static volatile int event_write_idx = 0;
+static volatile int event_read_idx = 0;
+
+
+static void register_event(
+    NoteEventType event_type,
+    Note note)
+{
+    const int next_write_idx = (event_write_idx + 1) % MAX_NOTE_EVENTS;
+
+    // The circular buffer is full, we can't add anymore events.
+    if(next_write_idx == event_read_idx)
+    {       
+        // Note sure what to do about this... simply ignore for now
+        return;
+    }
+
+    // Write a new event
+
+    volatile NoteEvent *new_event = &events[event_write_idx];
+    new_event->event_type = event_type;
+    new_event->note = note;
+
+    event_write_idx = next_write_idx;
+    // new_event->note = note;
+}
+
 
 /**
  * @brief Scans the pressed notes array to find if a Note is pressed. If it is,
@@ -65,7 +122,7 @@ static void erase_note_from_arr(int idx)
  */
 static void add_note_to_arr(Note n)
 {
-    if (num_pressed == MAX_NOTES) { return; }
+    if (num_pressed == MAX_PRESSED_NOTES) { return; }
 
     // We need to iterate backwards and copy forward so we do not delete Notes.
     for (int i = num_pressed; i > 0; --i)
@@ -77,6 +134,24 @@ static void add_note_to_arr(Note n)
     ++num_pressed;
 }
 
+static void invoke_noteon_callbacks(void)
+{
+    const Note note = pressed_notes[0];
+
+    main_note_invoked = true;
+    startNote(note, main_note_start);
+}
+
+static void invoke_noteoff_callbacks(void)
+{
+    // If the main note was not invoked, we do not need to notify the other
+    // systems, we simply do nothing.
+    if(!main_note_invoked) { return; }
+
+    main_note_invoked = false;
+    endNote();
+}
+
 /**
  * @brief Called when there is a new main Note that has started.
  *
@@ -86,10 +161,6 @@ static void main_note_started()
 {
     // Save the time when this Note has started.
     main_note_start = TimeHandler_get_timestamp();
-
-    // Trigger any event that needs to know when a note has begun being played.
-    // "MotorControl_on_note_start()"
-    // "SpeakerControl_on_not_end(pressed_notes[0])"
 }
 
 /**
@@ -102,15 +173,11 @@ static void main_note_started()
 static void main_note_stopped()
 {
     // Calculate the length the main Note was played.
-    const int main_note_length = TimeHandler_calc_interval(
-        main_note_start,
-        TimeHandler_get_timestamp());
+    // const int main_note_length = TimeHandler_calc_interval(
+    //     main_note_start,
+    //     TimeHandler_get_timestamp());
 
-    (void)main_note_length; // Silence warnings for now.
-
-    // Trigger any event that needs to know when a Note has ended
-    // "LCDControl_on_note_end(pressed_notes[0], main_note_length)"
-    // "SpeakerControl_on_note_end(pressed_notes[0], main_note_length)"
+    invoke_noteoff_callbacks();
 }
 
 /**
@@ -120,7 +187,7 @@ static void main_note_stopped()
  */
 static void on_note_press(Note n)
 {
-    if (n == NOTE_NONE || num_pressed == MAX_NOTES) { return; }
+    if (n == NOTE_NONE || num_pressed == MAX_PRESSED_NOTES) { return; }
 
     // Ignore notes that are already pressed. Not sure how this could happen,
     // but in case it does?
@@ -175,6 +242,57 @@ int NoteTracker_init()
     return 0;
 }
 
+void NoteTracker_update(void)
+{
+    // Consume events until we've read each added event. This will work even if
+    // an interrupt adds an event while we're reading.
+    while(event_read_idx != event_write_idx)
+    {
+        // This is "Direct Memory Barrier". We need to do this here so that 
+        // we do not read the event before the while loop check executes
+        __DMB();
+
+        // Copy the event instead of storing a pointer to it so that we have 
+        // the data here, and after advancing the event_read_idx later in the 
+        // function the ISR can freely write the event at this index without 
+        // modifying the data we're about to read.
+        const NoteEvent event = events[event_read_idx];
+
+        // We need to blocking here to enforce reading an event BEFORE the read
+        // index is updated. If an interrupt happens in between some special
+        // compiler ordered events, we can have syncronization issues.
+        __DMB();
+
+        event_read_idx = (event_read_idx + 1) % MAX_NOTE_EVENTS;
+
+        if(event.event_type == NOTE_EVENTTYPE_PRESSED)
+        {
+            on_note_press(event.note);
+        }
+        else if(event.event_type == NOTE_EVENTTYPE_RELEASED)
+        {
+            on_note_depress(event.note);
+        }
+
+    }
+
+    // If we have notes pressed (which means we have a main note) and we have 
+    // not invoked the main note yet.
+    if(num_pressed != 0 && !main_note_invoked)
+    {
+        const uint32_t main_note_holdtime = 
+        TimeHandler_calc_interval(
+            main_note_start, 
+            TimeHandler_get_timestamp());   
+
+        if(main_note_holdtime >= HOLDTIME_THRESHOLD)
+        {
+            invoke_noteon_callbacks();
+        }
+    }
+
+}
+
 /**
  * @brief ISR when a UART transaction is received.
  */
@@ -192,10 +310,10 @@ void USIC0_0_IRQHandler(void)
     // with note presses.
     if (received_UART_byte >= 0xF8) { return; }
 
-    if(debug_count < 256)
-    {
-        debug_bytes[debug_count++] = received_UART_byte;
-    }
+    // if(debug_count < 256)
+    // {
+    //     debug_bytes[debug_count++] = received_UART_byte;
+    // }
 
     // MIDI sends two types of bytes: Status and Data bytes. Status bytes 
     // specify what message is being transmitted, while Data bytes are the data
@@ -279,12 +397,18 @@ void USIC0_0_IRQHandler(void)
     // If this is an explicit Note off command or a Note on with 0 velocity.
     if (command == 0x80 || velocity == 0)
     {
-        on_note_depress((Note)note_val);
+        // on_note_depress((Note)note_val);
+        register_event(
+            NOTE_EVENTTYPE_RELEASED,
+            (Note)note_val);
     }
 
     // This is a Note on command with non zero velocity.
     else
     {
-        on_note_press((Note)note_val);
+        // on_note_press((Note)note_val);
+        register_event(
+            NOTE_EVENTTYPE_PRESSED,
+            (Note)note_val);
     }
 };

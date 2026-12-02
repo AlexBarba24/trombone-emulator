@@ -1,5 +1,6 @@
 #include "LCD_control.h"
 #include "LCD_music.h"
+#include "TimeHandler.h"
 
 typedef struct {
     uint8_t duration;
@@ -7,10 +8,10 @@ typedef struct {
     uint32_t time;
 } NoteDuration;
 
-static bool noteActive = false;
-static uint32_t noteStartTime = 0;
+static volatile bool noteActive = false;
+static volatile uint32_t noteStartTime = 0;
 static uint16_t bpm = 120;
-static uint8_t currentDurationIndex = 0;
+static volatile uint8_t currentDurationIndex = 0;
 
 
 static NoteDuration durations[10] = {
@@ -60,10 +61,10 @@ void startNote(Note pitch, uint32_t time) {
 }
 
 //evolve a note currently being played
-void updateNote(uint32_t time) {
+void updateNote() {
     if (!noteActive) // ignore old notes
         return;
-
+    uint32_t time = TimeHandler_get_timestamp();
      //find length of the notes lifetime so far
     uint32_t elapsedTime = time - noteStartTime;
 
@@ -79,11 +80,11 @@ void updateNote(uint32_t time) {
 }
 
 //end a notes lifetime
-void endNote(uint32_t time) {
+void endNote() {
     if (!noteActive) // ignore old notes
         return;
     //make sure  note ends on correct length
-    updateNote(time);
+    updateNote();
     //end the notes lifetime
     noteActive = false;
 }
