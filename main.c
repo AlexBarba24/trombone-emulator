@@ -199,6 +199,22 @@ typedef struct
 extern NoteEvent events[MAX_NOTE_EVENTS];
 extern int num_events;
 
+
+void print_noteon(Note n)
+{
+    printf("Note on: ");
+    print_note(n);
+    printf("\n\n");
+    XMC_Delay(5);
+}
+
+void print_noteoff()
+{
+    printf("Note off: ");
+    printf("\n\n");
+}
+
+
 int main(void)
 {
     cy_rslt_t result;
@@ -259,25 +275,25 @@ int main(void)
         // uint32_t now = TimeHandler_get_timestamp();
 
         // if(TimeHandler_calc_interval(start, now) >= 300)
-        if(last_num_pressed != num_pressed)
-        {
-            last_num_pressed = num_pressed;
-            // start = now;
+        // if(last_num_pressed != num_pressed)
+        // {
+        //     last_num_pressed = num_pressed;
+        //     // start = now;
 
-            printf("\n\n");
+        //     printf("\n\n");
 
-            if(num_pressed == 0)
-            {
-                printf("No notes pressed\n");
-                continue;
-            }
+        //     if(num_pressed == 0)
+        //     {
+        //         printf("No notes pressed\n");
+        //         continue;
+        //     }
 
-            for(int i = 0; i < num_pressed; ++i)
-            {
-                print_note(pressed_notes[i]);
-                printf("\n");
-            }
-        }
+        //     for(int i = 0; i < num_pressed; ++i)
+        //     {
+        //         print_note(pressed_notes[i]);
+        //         printf("\n");
+        //     }
+        // }
     }
 }
 

@@ -7,10 +7,13 @@
 #include "NoteDef.h"
 #include "TimeHandler.h"
 
-#define MAX_NOTES 5
+
+#define MAX_PRESSED_NOTES 5
+#define MAX_NOTE_EVENTS 30
+#define HOLDTIME_THRESHOLD 10
 
 // List of the currently pressed notes.
-Note pressed_notes[MAX_NOTES];
+Note pressed_notes[MAX_PRESSED_NOTES];
 
 // Number of currently pressed notes.
 int num_pressed = 0;
@@ -18,8 +21,11 @@ int num_pressed = 0;
 // Timestamp when the main Note started.
 static uint32_t main_note_start = 0;
 
-// volatile uint8_t debug_bytes[256];
-// volatile uint32_t debug_count = 0;
+// Whether the currently tracked main note has invoked the other systems. We use
+// this variable to know if we need to invoke the other systems when the main 
+// note has been stopped, since they had previously been invoked that the note 
+// has been started.
+static bool main_note_invoked = false;
 
 typedef enum
 {
@@ -40,7 +46,6 @@ typedef struct
 
 // Circular buffer with a read and write index for the main thread to read 
 // events and UART interrupts to write events.
-#define MAX_NOTE_EVENTS 30
 static volatile NoteEvent events[MAX_NOTE_EVENTS];
 
 static volatile int event_write_idx = 0;
@@ -115,7 +120,7 @@ static void erase_note_from_arr(int idx)
  */
 static void add_note_to_arr(Note n)
 {
-    if (num_pressed == MAX_NOTES) { return; }
+    if (num_pressed == MAX_PRESSED_NOTES) { return; }
 
     // We need to iterate backwards and copy forward so we do not delete Notes.
     for (int i = num_pressed; i > 0; --i)
@@ -127,6 +132,22 @@ static void add_note_to_arr(Note n)
     ++num_pressed;
 }
 
+static void invoke_noteon_callbacks(void)
+{
+    const Note note = pressed_notes[0];
+
+    main_note_invoked = true;
+}
+
+static void invoke_noteoff_callbacks(void)
+{
+    // If the main note was not invoked, we do not need to notify the other
+    // systems, we simply do nothing.
+    if(!main_note_invoked) { return; }
+
+    main_note_invoked = false;
+}
+
 /**
  * @brief Called when there is a new main Note that has started.
  *
@@ -136,10 +157,6 @@ static void main_note_started()
 {
     // Save the time when this Note has started.
     main_note_start = TimeHandler_get_timestamp();
-
-    // Trigger any event that needs to know when a note has begun being played.
-    // "MotorControl_on_note_start()"
-    // "SpeakerControl_on_not_end(pressed_notes[0])"
 }
 
 /**
@@ -156,11 +173,7 @@ static void main_note_stopped()
         main_note_start,
         TimeHandler_get_timestamp());
 
-    (void)main_note_length; // Silence warnings for now.
-
-    // Trigger any event that needs to know when a Note has ended
-    // "LCDControl_on_note_end(pressed_notes[0], main_note_length)"
-    // "SpeakerControl_on_note_end(pressed_notes[0], main_note_length)"
+    invoke_noteoff_callbacks();
 }
 
 /**
@@ -170,7 +183,7 @@ static void main_note_stopped()
  */
 static void on_note_press(Note n)
 {
-    if (n == NOTE_NONE || num_pressed == MAX_NOTES) { return; }
+    if (n == NOTE_NONE || num_pressed == MAX_PRESSED_NOTES) { return; }
 
     // Ignore notes that are already pressed. Not sure how this could happen,
     // but in case it does?
@@ -258,6 +271,22 @@ void NoteTracker_update(void)
         }
 
     }
+
+    // If we have notes pressed (which means we have a main note) and we have 
+    // not invoked the main note yet.
+    if(num_pressed != 0 && !main_note_invoked)
+    {
+        const uint32_t main_note_holdtime = 
+        TimeHandler_calc_interval(
+            main_note_start, 
+            TimeHandler_get_timestamp());   
+
+        if(main_note_holdtime >= HOLDTIME_THRESHOLD)
+        {
+            invoke_noteon_callbacks();
+        }
+    }
+
 }
 
 /**
