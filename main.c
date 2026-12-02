@@ -42,6 +42,7 @@
 #include "audio_test.h"
 #include "cy_utils.h"
 #include "cybsp.h"
+#include "stepper.h"
 #include "xmc_common.h"
 
 int main(void) {
@@ -53,9 +54,13 @@ int main(void) {
     CY_ASSERT(0);
   }
 
+  NVIC_SetPriority(CCU40_2_IRQn, 10U);
+  NVIC_EnableIRQ(CCU40_2_IRQn);
+  disable_stepper();
   audioInit();
 
   song_test();
+  //   stepper_move(1000);
   for (;;) {
   }
 }
