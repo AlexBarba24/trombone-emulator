@@ -1807,3 +1807,7 @@
 450	651	1796417782648812828	build/APP_KIT_XMC47_RELAX_V1/Debug/mtb-example-xmc-empty-app.elf	36aaf725bd72be46
 112	296	1796418176450627579	/Users/alex/mtw/trombone-emulator/build/Debug/local/src/audio_test.o	50a963753ce3433f
 296	510	1796418176635480704	build/APP_KIT_XMC47_RELAX_V1/Debug/mtb-example-xmc-empty-app.elf	36aaf725bd72be46
+101	263	1796422009013202040	/Users/alex/mtw/trombone-emulator/build/Debug/local/src/stepper.o	3498efb755a5846
+100	263	1796422009012339219	/Users/alex/mtw/trombone-emulator/build/Debug/local/src/audio.o	1ec2cfad3dbce10f
+101	431	1796422009013456536	/Users/alex/mtw/trombone-emulator/build/Debug/local/src/trombone_samples.o	3b840bc8c1de70ee
+431	624	1796422009342902616	build/APP_KIT_XMC47_RELAX_V1/Debug/mtb-example-xmc-empty-app.elf	36aaf725bd72be46

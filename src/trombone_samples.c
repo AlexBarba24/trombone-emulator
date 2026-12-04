@@ -18087,6 +18087,6 @@ const note_t *get_note(Note note) {
     case NOTE_FNAT_4:
       return (const note_t*)tbn_F4;
     case NOTE_NONE:
-      return (const note_t*)tbn_F4;
+      return (const note_t*)NULL;
   }
 }
