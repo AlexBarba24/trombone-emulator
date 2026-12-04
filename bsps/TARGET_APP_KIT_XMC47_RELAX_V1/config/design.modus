@@ -187,7 +187,7 @@
                         <Param id="gate_function" value="XMC_CCU4_SLICE_EVENT_NONE"/>
                         <Param id="ignore_full_flag_rules" value="false"/>
                         <Param id="inFlash" value="true"/>
-                        <Param id="init_start" value="true"/>
+                        <Param id="init_start" value="false"/>
                         <Param id="load_function" value="XMC_CCU4_SLICE_EVENT_NONE"/>
                         <Param id="max_count_value" value="65535"/>
                         <Param id="modulation_function" value="XMC_CCU4_SLICE_EVENT_NONE"/>
@@ -515,6 +515,30 @@
                 </Personality>
                 <Personality template="xmc_pin" version="1.0" instance="Y8eCvusx7_w">
                     <Block location="ioss[0].port[0].pin[10]" locked="true"/>
+                    <Parameters>
+                        <Param id="inFlash" value="true"/>
+                        <Param id="input_hysteresis" value="XMC_GPIO_INPUT_HYSTERESIS_STANDARD"/>
+                        <Param id="input_mode" value="XMC_GPIO_MODE_INPUT_TRISTATE"/>
+                        <Param id="io_function" value="XMC_GPIO_INPUT_OUTPUT"/>
+                        <Param id="output_level" value="XMC_GPIO_OUTPUT_LEVEL_LOW"/>
+                        <Param id="output_mode" value="XMC_GPIO_MODE_OUTPUT_PUSH_PULL"/>
+                        <Param id="output_strength" value="XMC_GPIO_OUTPUT_STRENGTH_NONE"/>
+                    </Parameters>
+                </Personality>
+                <Personality template="xmc_pin" version="1.0" instance="By6OnD02pJ8">
+                    <Block location="ioss[0].port[0].pin[12]" locked="true"/>
+                    <Parameters>
+                        <Param id="inFlash" value="true"/>
+                        <Param id="input_hysteresis" value="XMC_GPIO_INPUT_HYSTERESIS_STANDARD"/>
+                        <Param id="input_mode" value="XMC_GPIO_MODE_INPUT_TRISTATE"/>
+                        <Param id="io_function" value="XMC_GPIO_INPUT_OUTPUT"/>
+                        <Param id="output_level" value="XMC_GPIO_OUTPUT_LEVEL_LOW"/>
+                        <Param id="output_mode" value="XMC_GPIO_MODE_OUTPUT_PUSH_PULL"/>
+                        <Param id="output_strength" value="XMC_GPIO_OUTPUT_STRENGTH_NONE"/>
+                    </Parameters>
+                </Personality>
+                <Personality template="xmc_pin" version="1.0" instance="tSn6TECufdA">
+                    <Block location="ioss[0].port[0].pin[14]" locked="true"/>
                     <Parameters>
                         <Param id="inFlash" value="true"/>
                         <Param id="input_hysteresis" value="XMC_GPIO_INPUT_HYSTERESIS_STANDARD"/>
