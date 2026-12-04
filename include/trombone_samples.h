@@ -15,9 +15,9 @@
 #define TRAIL_LEN 1024
 
 typedef struct {
-  uint16_t attack[ATTACK_LEN];
-  uint16_t sustain[SUSTAIN_LEN];
-  uint16_t trail[TRAIL_LEN];
+  int16_t attack[ATTACK_LEN];
+  int16_t sustain[SUSTAIN_LEN];
+  int16_t trail[TRAIL_LEN];
 } note_t;
 
 const note_t *get_note(Note note);

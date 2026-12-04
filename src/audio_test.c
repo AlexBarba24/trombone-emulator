@@ -5,6 +5,7 @@
 #include "cy_utils.h"
 #include "cybsp.h"
 #include "stepper.h"
+#include "xmc_common.h"
 #include <stddef.h>
 #include <stdint.h>
 
@@ -217,6 +218,9 @@ void song_test(void) {
   // stress_test();
   // note_off();
   // XMC_Delay(1000);
+  // play_note(NOTE_CNAT_3);
+  // XMC_Delay(10000);
+  // note_off();
 
   play_song(ode_to_joy, sizeof(ode_to_joy) / sizeof(ode_to_joy[0]));
   // play_song(hail_to_the_victors,
