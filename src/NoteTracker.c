@@ -7,6 +7,7 @@
 #include "NoteTracker.h"
 #include "TimeHandler.h"
 #include "audio_test.h"
+#include "../include/SongHandler.h"
 
 #include "LCD_control.h"
 
@@ -14,7 +15,7 @@
 #include "stepper.h"
 
 #define MAX_PRESSED_NOTES 5
-#define MAX_NOTE_EVENTS 30
+#define MAX_NOTE_EVENTS 100
 #define HOLDTIME_THRESHOLD 10
 
 // List of the currently pressed notes.
@@ -59,7 +60,7 @@ static void register_event(NoteEventType event_type, Note note) {
 
   // The circular buffer is full, we can't add anymore events.
   if (next_write_idx == event_read_idx) {
-    // Note sure what to do about this... simply ignore for now
+    // Eventually turn on an LED here to warn overflow.
     return;
   }
 
@@ -130,14 +131,14 @@ static void add_note_to_arr(Note n) {
 }
 
 static void invoke_noteon_callbacks(void) {
+
+  // Unconditionally ask the song handler to stop any song. 
+  SongHandler_stop_song();
+
   const Note note = pressed_notes[0];
 
   main_note_invoked = true;
   // Put Calls Under here
-  if (note == NOTE_FNAT_2) {
-    song_test();
-    return;
-  }
   play_note(note);
   stepper_move_note(note);
   startNote(note, main_note_start);
@@ -189,6 +190,18 @@ static void main_note_stopped() {
  * @param n Pressed Note.
  */
 static void on_note_press(Note n) {
+
+  if(SongHandler_is_song_note(n))
+  {
+    // We only want to start a song if there are no notes being pressed.
+    if(num_pressed == 0)
+    {
+      SongHandler_play_song(SongHandler_note_to_song(n));
+    }
+
+    return;
+  }
+
   if (n == NOTE_NONE || num_pressed == MAX_PRESSED_NOTES) {
     return;
   }
@@ -384,8 +397,9 @@ void USIC0_0_IRQHandler(void) {
   // The velocity of this message.
   const uint8_t velocity = data_bytes[1];
 
-  // If this note is out of range, we don't care about it.
-  if (note_val < NOTE_FNAT_2 || note_val > NOTE_FNAT_4) {
+  // If this note is out of range or is not a song key, we don't care about it.
+  if ((note_val < NOTE_FNAT_2 || note_val > NOTE_FNAT_4) && 
+      SongHandler_is_song_key(note_val) == false) {
     return;
   }
 

@@ -33,7 +33,12 @@ typedef enum
     NOTE_DNAT_4,
     NOTE_EFLAT_4,
     NOTE_ENAT_4,
-    NOTE_FNAT_4
+    NOTE_FNAT_4,
+    NOTE_FNAT_5,
+    // NOTE_GNAT_5,
+    // NOTE_ANAT_5,
+    // NOTE_BNAT_5,
+    // NOTE_CNAT_6
 } Note;
 
 // Number of notes we support.
