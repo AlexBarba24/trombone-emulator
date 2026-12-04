@@ -53,21 +53,19 @@ static void drawLedgerLines(uint16_t x, uint8_t position, uint16_t color) {
 
 // draws the flag bitmap in the correct position depending on top half / bottom
 // half and number of flags
-static void writeFlag(bool stemUp, uint16_t x, uint16_t y, uint8_t count,
-                      uint16_t color) {
-  const uint8_t flagSpacing = 18;
-  for (uint8_t i = 0; i < count; i++) {
-    if (stemUp) {
-      drawBitmap(flag_up, x + HEAD_NOTE_WIDTH - 4,
-                 (y + HEAD_NOTE_HEIGHT / 2) - STEM_LENGTH + i * flagSpacing,
-                 FLAG_WIDTH, FLAG_HEIGHT, color);
-    } else {
-      drawBitmap(flag_down, x + STEM_WIDTH,
-                 (y + HEAD_NOTE_HEIGHT / 2) + STEM_LENGTH - FLAG_HEIGHT -
-                     i * flagSpacing,
-                 FLAG_WIDTH, FLAG_HEIGHT, color);
+static void writeFlag(bool stemUp, uint16_t x, uint16_t y, uint8_t count, uint16_t color) {
+    for (uint8_t i = 0; i < count; i++) {
+        writeSingleFlag(stemUp, x, y, i, color);
     }
-  }
+}
+
+static void writeSingleFlag(bool stemUp, uint16_t x, uint16_t y, uint8_t i, uint16_t color) {
+    const uint8_t flagSpacing = 18;
+    if (stemUp) {
+      drawBitmap(flag_up, x + HEAD_NOTE_WIDTH - 4, (y + HEAD_NOTE_HEIGHT / 2) - STEM_LENGTH + i * flagSpacing,FLAG_WIDTH, FLAG_HEIGHT, color);
+    } else {
+        drawBitmap(flag_down, x + STEM_WIDTH, (y + HEAD_NOTE_HEIGHT / 2) + STEM_LENGTH - FLAG_HEIGHT - i * flagSpacing, FLAG_WIDTH, FLAG_HEIGHT, color);
+    }
 }
 
 // draws the dot bitmap for dotted notes
@@ -79,6 +77,30 @@ static void writeDot(uint16_t x, int16_t y, uint8_t position, uint16_t color) {
   }
   drawBitmap(note_dot, x + HEAD_NOTE_WIDTH + 2, dotY, DOT_WIDTH, DOT_HEIGHT,
              color);
+}
+
+static const uint8_t *getNoteHead(uint8_t duration) {
+    switch (duration) {
+        case wholeNote:
+            return whole_note;
+
+        case halfNote:
+            return half_note;
+
+        default:
+            return blank_note;
+    }
+}
+
+static uint8_t getFlagCount(uint8_t duration) {
+    switch (duration) {
+        case sixteenthNote:
+            return 2;
+        case eighthNote:
+            return 1;
+        default:
+            return 0;
+    }
 }
 
 // draws the correct note depending on length of note
@@ -267,19 +289,87 @@ void addNote(Note pitch, uint8_t duration, bool dotted) {
 
 // for evolving the current note being played's duration.
 void elapseNote(uint8_t duration, bool dotted) {
-  // check than a note exists
-  if (noteCount == 0)
-    return;
-  // only care about most recent note
-  uint8_t slot = noteCount - 1;
-  DisplayNote *note = &noteHistory[slot];
-  // end if nothing has changed
-  if (note->duration == duration && note->dotted == dotted)
-    return;
-  // erase old note
-  drawNote(note, slot, ILI9488_WHITE);
-  // update
-  note->duration = duration;
-  note->dotted = dotted;
-  redrawNoteHistory();
+    if (noteCount == 0)
+        return;
+    uint8_t slot = noteCount - 1;
+    DisplayNote *note = &noteHistory[slot];
+    if (note->duration == duration && note->dotted == dotted) {
+      return;
+    }
+
+    //calculate note position
+    uint16_t x = NOTE_START_X + slot * NOTE_X_SPACING;
+    int16_t y = 125 + ((int16_t)note->position - 5) * NOTE_Y_SPACING / 2 - HEAD_NOTE_HEIGHT / 2;
+    bool stemUp = (note->position > 9);
+
+    //compare old and new note components
+    const uint8_t *oldHead = getNoteHead(note->duration);
+    const uint8_t *newHead = getNoteHead(duration);
+    uint8_t oldFlags = getFlagCount(note->duration);
+    uint8_t newFlags = getFlagCount(duration);
+    bool oldStem = (note->duration != wholeNote);
+    bool newStem = (duration != wholeNote);
+    bool erased = false;
+
+    //erase head only if it changes
+    if (oldHead != newHead) {
+        drawBitmap(oldHead, x, y, HEAD_NOTE_WIDTH, HEAD_NOTE_HEIGHT, ILI9488_WHITE);
+        erased = true;
+    }
+
+    //erase stem only if it is no longer needed
+    if (oldStem && !newStem) {
+        writeStem(stemUp, x, y, ILI9488_WHITE);
+        erased = true;
+    }
+
+    //erase only unnecessary flags
+    for (uint8_t i = newFlags; i < oldFlags; i++) {
+        writeSingleFlag(stemUp, x, y, i, ILI9488_WHITE);
+        erased = true;
+    }
+
+    //erase dot if no longer needed
+    if (note->dotted && !dotted) {
+        writeDot(x, y, note->position, ILI9488_WHITE);
+        erased = true;
+    }
+
+    //draw any new components
+    if (oldHead != newHead) {
+        drawBitmap(newHead, x, y, HEAD_NOTE_WIDTH, HEAD_NOTE_HEIGHT, ILI9488_BLACK);
+    }
+
+    if (!oldStem && newStem) {
+        writeStem(stemUp, x, y, ILI9488_BLACK);
+    }
+
+    for (uint8_t i = oldFlags; i < newFlags; i++) {
+        writeSingleFlag(stemUp, x, y, i, ILI9488_BLACK);
+    }
+
+    if (!note->dotted && dotted) {
+        writeDot(x, y, note->position, ILI9488_BLACK);
+    }
+
+    //update note history
+    note->duration = duration;
+    note->dotted = dotted;
+
+    //repair overlapping components and staff lines
+    if (erased) {
+        if (x < 470) {
+            uint16_t width = HEAD_NOTE_WIDTH + FLAG_WIDTH + DOT_WIDTH + 4;
+
+            if (width > 470 - x){
+              width = 470 - x;
+            }
+
+            for (uint8_t i = 0; i < 5; i++) {
+                drawFastHLine(x, 125 + 25 * i,width, ILI9488_BLACK);
+            }
+        }
+
+        drawNote(note, slot, ILI9488_BLACK);
+    }
 }
