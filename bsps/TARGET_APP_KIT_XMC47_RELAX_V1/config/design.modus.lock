@@ -1,5 +1,0 @@
-HOSTNAME=0587457096.wireless.umich.net
-PID=8457
-PIPE=/private/var/folders/6j/9s1jnhb53512c53yjb8mg11h0000gn/T/hcs-pipes/cf0656c1-20a0-436f-91eb-3faec86af2a8
-LIBRARIES=/Users/alex/mtw/mtb_shared/mtb-xmclib-cat3/release-v4.7.0/props.json;/Users/alex/.modustoolbox/global/device-db/release-v4.41.0/props.json;
-USERNAME=alex

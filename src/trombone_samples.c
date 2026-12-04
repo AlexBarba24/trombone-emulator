@@ -18072,8 +18072,10 @@ const note_t *get_note(Note note) {
       return (const note_t*)tbn_A3;
     case NOTE_BFLAT_3:
       return (const note_t*)tbn_Bb3;
+    case NOTE_BNAT_3:
+      return (const note_t*)tbn_B3;
     case NOTE_CNAT_4:
-      return (const note_t*)tbn_C3;
+      return (const note_t*)tbn_C4;
     case NOTE_DFLAT_4:
       return (const note_t*)tbn_Db4;
     case NOTE_DNAT_4:
@@ -18084,7 +18086,7 @@ const note_t *get_note(Note note) {
       return (const note_t*)tbn_E4;
     case NOTE_FNAT_4:
       return (const note_t*)tbn_F4;
-    default:
-      return (const note_t*)tbn_F3;
+    case NOTE_NONE:
+      return (const note_t*)tbn_F4;
   }
 }
