@@ -53,11 +53,6 @@ static void drawLedgerLines(uint16_t x, uint8_t position, uint16_t color) {
 
 // draws the flag bitmap in the correct position depending on top half / bottom
 // half and number of flags
-static void writeFlag(bool stemUp, uint16_t x, uint16_t y, uint8_t count, uint16_t color) {
-    for (uint8_t i = 0; i < count; i++) {
-        writeSingleFlag(stemUp, x, y, i, color);
-    }
-}
 
 static void writeSingleFlag(bool stemUp, uint16_t x, uint16_t y, uint8_t i, uint16_t color) {
     const uint8_t flagSpacing = 18;
@@ -67,6 +62,13 @@ static void writeSingleFlag(bool stemUp, uint16_t x, uint16_t y, uint8_t i, uint
         drawBitmap(flag_down, x + STEM_WIDTH, (y + HEAD_NOTE_HEIGHT / 2) + STEM_LENGTH - FLAG_HEIGHT - i * flagSpacing, FLAG_WIDTH, FLAG_HEIGHT, color);
     }
 }
+
+static void writeFlag(bool stemUp, uint16_t x, uint16_t y, uint8_t count, uint16_t color) {
+    for (uint8_t i = 0; i < count; i++) {
+        writeSingleFlag(stemUp, x, y, i, color);
+    }
+}
+
 
 // draws the dot bitmap for dotted notes
 static void writeDot(uint16_t x, int16_t y, uint8_t position, uint16_t color) {
