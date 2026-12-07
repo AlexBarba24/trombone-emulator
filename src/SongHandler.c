@@ -247,7 +247,6 @@ static bool in_note_off_period = false;
 bool SongHandler_is_song_key(uint8_t val) {
   switch (val) {
   case (uint8_t)NOTE_FNAT_5:
-
     return true;
 
   case (uint8_t)NOTE_GNAT_5:
@@ -331,11 +330,13 @@ void SongHandler_play_song(SONG song) {
 
     active_song = fight_song;
     active_song_len = sizeof(fight_song) / sizeof(fight_song[0]);
+    break;
 
   case SONG_JINGLE_BELLS:
     
     active_song = jingle_bells;
     active_song_len = sizeof(jingle_bells) / sizeof(jingle_bells[0]);
+    break;
 
   default:
     break;
