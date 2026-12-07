@@ -6,6 +6,8 @@
 
 static DisplayNote noteHistory[NOTE_SLOTS];
 static uint8_t noteCount = 0;
+static bool activeNote = false;
+
 // draws the staff
 void drawStaff(uint16_t x, uint16_t width, uint16_t color) {
   // divide 320 height into 64 parts
@@ -13,7 +15,7 @@ void drawStaff(uint16_t x, uint16_t width, uint16_t color) {
 
   // draw 5 staff lones
   for (uint16_t i = 0; i < 5; i++) {
-    uint16_t y = (25 + 5 * i) * spacing;
+    uint16_t y = (25 + 5 * i) * spacing + Y_OFFSET;
     drawFastHLine(x, y, width, color);
   }
 }
@@ -40,13 +42,13 @@ static void drawLedgerLines(uint16_t x, uint8_t position, uint16_t color) {
 
   // above
   for (int8_t i = 3; i >= (int8_t)position; i -= 2) {
-    uint16_t y = 125 + (i - 5) * NOTE_Y_SPACING / 2;
+    uint16_t y = 125 + (i - 5) * NOTE_Y_SPACING / 2 + Y_OFFSET;
     drawFastHLine(ledgerX, y, ledgerWidth, color);
   }
 
   // below
   for (int8_t j = 15; j <= (int8_t)position; j += 2) {
-    uint16_t y = 125 + (j - 5) * NOTE_Y_SPACING / 2;
+    uint16_t y = 125 + (j - 5) * NOTE_Y_SPACING / 2 + Y_OFFSET;
     drawFastHLine(ledgerX, y, ledgerWidth, color);
   }
 }
@@ -77,8 +79,7 @@ static void writeDot(uint16_t x, int16_t y, uint8_t position, uint16_t color) {
   if (position % 2 == 1) {
     dotY -= NOTE_Y_SPACING / 2;
   }
-  drawBitmap(note_dot, x + HEAD_NOTE_WIDTH + 2, dotY, DOT_WIDTH, DOT_HEIGHT,
-             color);
+  drawBitmap(note_dot, x + HEAD_NOTE_WIDTH + 2, dotY, DOT_WIDTH, DOT_HEIGHT, color);
 }
 
 static const uint8_t *getNoteHead(uint8_t duration) {
@@ -111,10 +112,9 @@ static void drawNote(const DisplayNote *note, uint8_t slot, uint16_t color) {
 
   // a lot of these "random" numbers come from iterative testing to see what
   // looks good on the screen
-  int16_t y = 125 + ((int16_t)note->position - 5) * NOTE_Y_SPACING / 2 -
-              HEAD_NOTE_HEIGHT / 2;
+  int16_t y = 125 + ((int16_t)note->position - 5) * NOTE_Y_SPACING / 2 - HEAD_NOTE_HEIGHT / 2 + Y_OFFSET;
   bool stemUp = (note->position > 9);
-  drawLedgerLines(x, note->position, color);
+  drawLedgerLines(x, note->position, color == ILI9488_WHITE ? ILI9488_WHITE : ILI9488_BLACK);
   switch (note->duration) {
   case wholeNote:
     drawBitmap(whole_note, x, y, HEAD_NOTE_WIDTH, HEAD_NOTE_HEIGHT, color);
@@ -161,15 +161,21 @@ static void eraseNoteHistory(void) {
 
 // redraws the note history (useful for  shifting)
 static void redrawNoteHistory(void) {
-  // restore staff
-  drawStaff(10, 460, ILI9488_BLACK);
-  // restore clef
-  drawBitmap(bass_clef, 20, 130, BASS_CLEF_WIDTH, BASS_CLEF_HEIGHT,
-             ILI9488_BLACK);
-  // restore note history
-  for (uint8_t i = 0; i < noteCount; i++) {
-    drawNote(&noteHistory[i], i, ILI9488_BLACK);
-  }
+    //restore staff
+    drawStaff(10, 460, ILI9488_BLACK);
+
+    //restore clef
+    drawBitmap(bass_clef, 20, 130 + Y_OFFSET, BASS_CLEF_WIDTH, BASS_CLEF_HEIGHT, ILI9488_BLACK);
+
+    //restore note history
+    for (uint8_t i = 0; i < noteCount; i++) {
+        uint16_t color = ILI9488_BLACK;
+
+        if (activeNote && i == noteCount - 1) {
+            color = ACTIVE_NOTE_COLOR;
+        }
+        drawNote(&noteHistory[i], i, color);
+    }
 }
 
 // adds note in correct position depending on the note played.
@@ -268,16 +274,15 @@ void addNote(Note pitch, uint8_t duration, bool dotted) {
     return;
   }
 
-  DisplayNote newNote = {.pitch = pitch,
-                         .position = position,
-                         .duration = duration,
-                         .flat = flat,
-                         .dotted = dotted};
+  DisplayNote newNote = {.pitch = pitch, .position = position, .duration = duration,
+                         .flat = flat, .dotted = dotted};
+  
+  activeNote = true;
 
   // logic for filling up note history then shifting when full
   if (noteCount < NOTE_SLOTS) {
     noteHistory[noteCount] = newNote;
-    drawNote(&noteHistory[noteCount], noteCount, ILI9488_BLACK);
+    drawNote(&noteHistory[noteCount], noteCount, ACTIVE_NOTE_COLOR);
     noteCount++;
   } else {
     eraseNoteHistory();
@@ -301,7 +306,7 @@ void elapseNote(uint8_t duration, bool dotted) {
 
     //calculate note position
     uint16_t x = NOTE_START_X + slot * NOTE_X_SPACING;
-    int16_t y = 125 + ((int16_t)note->position - 5) * NOTE_Y_SPACING / 2 - HEAD_NOTE_HEIGHT / 2;
+    int16_t y = 125 + ((int16_t)note->position - 5) * NOTE_Y_SPACING / 2 - HEAD_NOTE_HEIGHT / 2 + Y_OFFSET;
     bool stemUp = (note->position > 9);
 
     //compare old and new note components
@@ -339,19 +344,19 @@ void elapseNote(uint8_t duration, bool dotted) {
 
     //draw any new components
     if (oldHead != newHead) {
-        drawBitmap(newHead, x, y, HEAD_NOTE_WIDTH, HEAD_NOTE_HEIGHT, ILI9488_BLACK);
+        drawBitmap(newHead, x, y, HEAD_NOTE_WIDTH, HEAD_NOTE_HEIGHT, ACTIVE_NOTE_COLOR);
     }
 
     if (!oldStem && newStem) {
-        writeStem(stemUp, x, y, ILI9488_BLACK);
+        writeStem(stemUp, x, y, ACTIVE_NOTE_COLOR);
     }
 
     for (uint8_t i = oldFlags; i < newFlags; i++) {
-        writeSingleFlag(stemUp, x, y, i, ILI9488_BLACK);
+        writeSingleFlag(stemUp, x, y, i, ACTIVE_NOTE_COLOR);
     }
 
     if (!note->dotted && dotted) {
-        writeDot(x, y, note->position, ILI9488_BLACK);
+        writeDot(x, y, note->position, ACTIVE_NOTE_COLOR);
     }
 
     //update note history
@@ -368,10 +373,18 @@ void elapseNote(uint8_t duration, bool dotted) {
             }
 
             for (uint8_t i = 0; i < 5; i++) {
-                drawFastHLine(x, 125 + 25 * i,width, ILI9488_BLACK);
+                drawFastHLine(x, 125 + 25 * i + Y_OFFSET, width, ILI9488_BLACK);
             }
         }
 
-        drawNote(note, slot, ILI9488_BLACK);
+        drawNote(note, slot, ACTIVE_NOTE_COLOR);
     }
+}
+
+//recolor the completed note black
+void finishNote(void) {
+    if (noteCount == 0 || !activeNote)
+        return;
+    activeNote = false;
+    drawNote(&noteHistory[noteCount - 1],noteCount - 1, ILI9488_BLACK);
 }

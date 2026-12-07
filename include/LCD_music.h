@@ -11,6 +11,7 @@
 
 #define NOTE_X_SPACING 65 //45
 #define NOTE_Y_SPACING 25
+#define Y_OFFSET 20
 
 #define STEM_LENGTH 75
 #define STEM_WIDTH 3
@@ -23,6 +24,8 @@
 #define quarterNote 4
 #define eighthNote 8
 #define sixteenthNote 16
+
+#define ACTIVE_NOTE_COLOR 0x001F  //blue RGB565
 
 typedef struct {
   Note pitch;
@@ -37,6 +40,8 @@ void drawStaff(uint16_t x, uint16_t width, uint16_t color);
 void addNote(Note pitch, uint8_t duration, bool dotted);
 
 void elapseNote(uint8_t duration, bool dotted);
+
+void finishNote(void);
 
 
 
