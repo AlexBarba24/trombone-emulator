@@ -11,8 +11,8 @@
 typedef enum {
   SONG_NONE = 0, // No song sentinel
   SONG_C_SCALE,
-  SONG_ODE_TO_JOY
-  // SONG_FIGHT_SONG,
+  SONG_ODE_TO_JOY,
+  SONG_FIGHT_SONG
   // SONG_JINGLE_BELLS,
 } SONG;
 

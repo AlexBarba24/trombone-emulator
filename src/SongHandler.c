@@ -19,60 +19,149 @@ typedef struct {
   uint32_t duration_off_ms;
 } SongNote;
 
-#define SONG_NOTE(note, on_ms, off_ms) \
-    {.note = note, .duration_on_ms = on_ms, .duration_off_ms = off_ms}
+#define SONG_NOTE(note_name, on_ms, off_ms)                                    \
+  {.note = note_name, .duration_on_ms = on_ms, .duration_off_ms = off_ms}
 
 #define DEFAULT_OFF_DURATION 50
 #define QUARTER_NOTE_DURATION 450
 
-static const SongNote c_scale[] = {
-    {.note = NOTE_CNAT_3, .duration_on_ms = 2 * QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_DNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_ENAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_FNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_GNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_ANAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_BNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_CNAT_4, .duration_on_ms = 2 * QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_BNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_ANAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_GNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_FNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_ENAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_DNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_CNAT_3, .duration_on_ms = 2 * QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION}};
+static const SongNote c_scale[] = {{.note = NOTE_CNAT_3,
+                                    .duration_on_ms = 2 * QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION},
+                                   {.note = NOTE_DNAT_3,
+                                    .duration_on_ms = QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION},
+                                   {.note = NOTE_ENAT_3,
+                                    .duration_on_ms = QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION},
+                                   {.note = NOTE_FNAT_3,
+                                    .duration_on_ms = QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION},
+                                   {.note = NOTE_GNAT_3,
+                                    .duration_on_ms = QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION},
+                                   {.note = NOTE_ANAT_3,
+                                    .duration_on_ms = QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION},
+                                   {.note = NOTE_BNAT_3,
+                                    .duration_on_ms = QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION},
+                                   {.note = NOTE_CNAT_4,
+                                    .duration_on_ms = 2 * QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION},
+                                   {.note = NOTE_BNAT_3,
+                                    .duration_on_ms = QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION},
+                                   {.note = NOTE_ANAT_3,
+                                    .duration_on_ms = QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION},
+                                   {.note = NOTE_GNAT_3,
+                                    .duration_on_ms = QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION},
+                                   {.note = NOTE_FNAT_3,
+                                    .duration_on_ms = QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION},
+                                   {.note = NOTE_ENAT_3,
+                                    .duration_on_ms = QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION},
+                                   {.note = NOTE_DNAT_3,
+                                    .duration_on_ms = QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION},
+                                   {.note = NOTE_CNAT_3,
+                                    .duration_on_ms = 2 * QUARTER_NOTE_DURATION,
+                                    .duration_off_ms = DEFAULT_OFF_DURATION}};
 
 static const SongNote ode_to_joy[] = {
-    {.note = NOTE_ENAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_ENAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_FNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_GNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_GNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_FNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_ENAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_DNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_CNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_CNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_DNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_ENAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_ENAT_3, .duration_on_ms = 1.5f * QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_DNAT_3, .duration_on_ms = 0.5f * QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_DNAT_3, .duration_on_ms = 2 * QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_ENAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_ENAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_FNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_GNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_GNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_FNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_ENAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_DNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_CNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_CNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_DNAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_ENAT_3, .duration_on_ms = QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_DNAT_3, .duration_on_ms = 1.5f * QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_CNAT_3, .duration_on_ms = 0.5f * QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION},
-    {.note = NOTE_CNAT_3, .duration_on_ms = 2 * QUARTER_NOTE_DURATION, .duration_off_ms = DEFAULT_OFF_DURATION}};
+    {.note = NOTE_ENAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_ENAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_FNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_GNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_GNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_FNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_ENAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_DNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_CNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_CNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_DNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_ENAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_ENAT_3,
+     .duration_on_ms = 1.5f * QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_DNAT_3,
+     .duration_on_ms = 0.5f * QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_DNAT_3,
+     .duration_on_ms = 2 * QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_ENAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_ENAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_FNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_GNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_GNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_FNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_ENAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_DNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_CNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_CNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_DNAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_ENAT_3,
+     .duration_on_ms = QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_DNAT_3,
+     .duration_on_ms = 1.5f * QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_CNAT_3,
+     .duration_on_ms = 0.5f * QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION},
+    {.note = NOTE_CNAT_3,
+     .duration_on_ms = 2 * QUARTER_NOTE_DURATION,
+     .duration_off_ms = DEFAULT_OFF_DURATION}};
 
 static const SongNote fight_song[] = {
     SONG_NOTE(NOTE_DNAT_3, 2 * QUARTER_NOTE_DURATION, DEFAULT_OFF_DURATION),
@@ -94,14 +183,13 @@ static const SongNote fight_song[] = {
     SONG_NOTE(NOTE_DNAT_3, QUARTER_NOTE_DURATION * 0.5f, DEFAULT_OFF_DURATION),
     SONG_NOTE(NOTE_DNAT_3, QUARTER_NOTE_DURATION, DEFAULT_OFF_DURATION),
     SONG_NOTE(NOTE_EFLAT_3, QUARTER_NOTE_DURATION, DEFAULT_OFF_DURATION),
-    SONG_NOTE(NOTE_BFLAG_2, QUARTER_NOTE_DURATION, DEFAULT_OFF_DURATION),
+    SONG_NOTE(NOTE_BFLAT_2, QUARTER_NOTE_DURATION, DEFAULT_OFF_DURATION),
     SONG_NOTE(NOTE_CNAT_3, QUARTER_NOTE_DURATION, DEFAULT_OFF_DURATION),
     SONG_NOTE(NOTE_DNAT_3, QUARTER_NOTE_DURATION, DEFAULT_OFF_DURATION),
     SONG_NOTE(NOTE_FNAT_3, QUARTER_NOTE_DURATION, DEFAULT_OFF_DURATION),
     SONG_NOTE(NOTE_DNAT_3, 1.5f * QUARTER_NOTE_DURATION, DEFAULT_OFF_DURATION),
     SONG_NOTE(NOTE_CNAT_3, 0.5f * QUARTER_NOTE_DURATION, DEFAULT_OFF_DURATION),
-    SONG_NOTE(NOTE_BFLAG_2, 2 * QUARTER_NOTE_DURATION, DEFAULT_OFF_DURATION)
-};
+    SONG_NOTE(NOTE_BFLAT_2, 2 * QUARTER_NOTE_DURATION, DEFAULT_OFF_DURATION)};
 
 // Song that is actively playing, pointer to the array of SongNotes that
 // represent this song. NULL if no song is being played.
@@ -132,6 +220,9 @@ bool SongHandler_is_song_key(uint8_t val) {
   case (uint8_t)NOTE_GNAT_5:
     return true;
 
+  case (uint8_t)NOTE_ANAT_5:
+    return true;
+
   default:
     return false;
   }
@@ -147,6 +238,8 @@ SONG SongHandler_note_to_song(Note note) {
     return SONG_C_SCALE;
   case NOTE_GNAT_5:
     return SONG_ODE_TO_JOY;
+  case NOTE_ANAT_5:
+    return SONG_FIGHT_SONG;
   default:
     return SONG_NONE;
   }
@@ -195,6 +288,11 @@ void SongHandler_play_song(SONG song) {
     active_song = ode_to_joy;
     active_song_len = sizeof(ode_to_joy) / sizeof(ode_to_joy[0]);
     break;
+
+  case SONG_FIGHT_SONG:
+
+    active_song = fight_song;
+    active_song_len = sizeof(ode_to_joy) / sizeof(ode_to_joy[0]);
 
   default:
     break;
