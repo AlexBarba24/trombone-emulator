@@ -3,11 +3,11 @@
 #include <stdint.h>
 #include <xmc_uart.h>
 
+#include "../include/SongHandler.h"
 #include "NoteDef.h"
 #include "NoteTracker.h"
 #include "TimeHandler.h"
 #include "audio_test.h"
-#include "../include/SongHandler.h"
 
 #include "LCD_control.h"
 
@@ -132,7 +132,7 @@ static void add_note_to_arr(Note n) {
 
 static void invoke_noteon_callbacks(void) {
 
-  // Unconditionally ask the song handler to stop any song. 
+  // Unconditionally ask the song handler to stop any song.
   SongHandler_stop_song();
 
   const Note note = pressed_notes[0];
@@ -191,11 +191,9 @@ static void main_note_stopped() {
  */
 static void on_note_press(Note n) {
 
-  if(SongHandler_is_song_note(n))
-  {
+  if (SongHandler_is_song_note(n)) {
     // We only want to start a song if there are no notes being pressed.
-    if(num_pressed == 0)
-    {
+    if (num_pressed == 0) {
       SongHandler_play_song(SongHandler_note_to_song(n));
     }
 
@@ -398,7 +396,7 @@ void USIC0_0_IRQHandler(void) {
   const uint8_t velocity = data_bytes[1];
 
   // If this note is out of range or is not a song key, we don't care about it.
-  if ((note_val < NOTE_FNAT_2 || note_val > NOTE_FNAT_4) && 
+  if ((note_val < NOTE_FNAT_2 || note_val > NOTE_FNAT_4) &&
       SongHandler_is_song_key(note_val) == false) {
     return;
   }

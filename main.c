@@ -4,6 +4,7 @@
 #include "LCD_music.h"
 #include "NoteDef.h"
 #include "NoteTracker.h"
+#include "SongHandler.h"
 #include "TimeHandler.h"
 #include "cy_utils.h"
 #include "cybsp.h"
@@ -40,6 +41,7 @@ int main(void) {
 
   while (1) {
     NoteTracker_update();
+    SongHandler_update();
     updateNote();
   }
 }

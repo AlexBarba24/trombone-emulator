@@ -3,18 +3,17 @@
 #ifndef SONGHANDLER_H
 #define SONGHANDLER_H
 
-#include <stdint.h>
 #include <stdbool.h>
+#include <stdint.h>
 
 #include "NoteDef.h"
 
-typedef enum
-{
-    SONG_NONE = 0, // No song sentinel
-    SONG_C_SCALE
-    // SONG_ODE_TO_JOY,
-    // SONG_FIGHT_SONG,
-    // SONG_JINGLE_BELLS,
+typedef enum {
+  SONG_NONE = 0, // No song sentinel
+  SONG_C_SCALE,
+  SONG_ODE_TO_JOY
+  // SONG_FIGHT_SONG,
+  // SONG_JINGLE_BELLS,
 } SONG;
 
 // Given a raw UART key value, returns true if this key represents a song key.
