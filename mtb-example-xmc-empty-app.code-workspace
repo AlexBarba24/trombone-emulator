@@ -26,7 +26,8 @@
         "cortex-debug.JLinkGDBServerPath.linux": "/Applications/SEGGER/JLink/JLinkGDBServerCLExe",
         "C_Cpp.intelliSenseEngine": "disabled",
         "clangd.detectExtensionConflicts": false,
-        "clangd.path": "/opt/homebrew/opt/llvm/bin/clangd"
+        "clangd.path": "/opt/homebrew/opt/llvm/bin/clangd",
+        "iis.activeFolder": "trombone-emulator"
     },
     "extensions": {
         "recommendations": [ "marus25.cortex-debug", "infineonag.modustoolbox-for-vscode", "dan-c-underwood.arm" ]
