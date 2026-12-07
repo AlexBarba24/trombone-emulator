@@ -26,7 +26,7 @@
         "cortex-debug.JLinkGDBServerPath.linux": "/Applications/SEGGER/JLink/JLinkGDBServerCLExe",
         "C_Cpp.intelliSenseEngine": "disabled",
         "clangd.detectExtensionConflicts": false,
-        "clangd.path": "/opt/homebrew/opt/llvm/bin/clangd",
+        "clangd.path": "c:\\Users\\JoelLaptop\\AppData\\Roaming\\Code\\User\\globalStorage\\llvm-vs-code-extensions.vscode-clangd\\install\\23.1.0\\clangd_23.1.0\\bin\\clangd.exe",
         "iis.activeFolder": "trombone-emulator"
     },
     "extensions": {
