@@ -9,6 +9,7 @@
 #define ILI9488_GREEN   0x07E0
 #define ILI9488_BLUE    0x001F
 #define ILI9488_YELLOW  0xFFE0
+#define MAIZE           0xf6c3U
 
 
 void ILI9488_Init(void);

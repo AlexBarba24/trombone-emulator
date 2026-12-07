@@ -5,18 +5,18 @@
 #include <stdbool.h>
 #include <stdint.h>
 
-//hand tested values that look the best
-#define NOTE_START_X 104 //100
+// hand tested values that look the best
+#define NOTE_START_X 104 // 100
 #define NOTE_START_Y 77
 
-#define NOTE_X_SPACING 65 //45
+#define NOTE_X_SPACING 65 // 45
 #define NOTE_Y_SPACING 25
-#define Y_OFFSET 20
+#define Y_OFFSET 35
 
 #define STEM_LENGTH 75
 #define STEM_WIDTH 3
 
-#define NOTE_SLOTS 6 //8
+#define NOTE_SLOTS 6 // 8
 #define NOTE_POSITIONS 15
 
 #define wholeNote 1
@@ -25,7 +25,7 @@
 #define eighthNote 8
 #define sixteenthNote 16
 
-#define ACTIVE_NOTE_COLOR 0x001F  //blue RGB565
+#define ACTIVE_NOTE_COLOR 0x001F // blue RGB565
 
 typedef struct {
   Note pitch;
@@ -42,7 +42,5 @@ void addNote(Note pitch, uint8_t duration, bool dotted);
 void elapseNote(uint8_t duration, bool dotted);
 
 void finishNote(void);
-
-
 
 #endif // LCD_MUSIC

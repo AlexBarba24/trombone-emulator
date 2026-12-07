@@ -1,4 +1,5 @@
 #include "LCD.h"
+#include "LCD_UI.h"
 #include "LCD_bitmaps.h"
 #include "LCD_control.h"
 #include "LCD_music.h"
@@ -31,8 +32,13 @@ int main(void) {
   ILI9488_Init();
   fillScreen(ILI9488_WHITE);
   drawStaff(10, 460, ILI9488_BLACK);
-  drawBitmap(bass_clef, 20, 129, BASS_CLEF_WIDTH, BASS_CLEF_HEIGHT,
+  drawBitmap(bass_clef, 20, 130 + Y_OFFSET, BASS_CLEF_WIDTH, BASS_CLEF_HEIGHT,
              ILI9488_BLACK);
+  drawBannerBackground();
+  // drawString("Ode to Joy", 150, 30, 3, 0xf6c3U);
+  // drawString("Ode to Joy", 150, 30, 3, 0xf6c3U);
+  // showSongBanner("Ode to Joy");
+  showSongBanner("The Victors");
   setTempo(120);
 
   // Enable interrupts after LCD initialization
