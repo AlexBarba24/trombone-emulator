@@ -85,6 +85,9 @@ void endNote() {
         return;
     //make sure  note ends on correct length
     updateNote();
+
+    //recolor completed note
+    finishNote();
     //end the notes lifetime
     noteActive = false;
 }
