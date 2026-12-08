@@ -18,7 +18,7 @@
 #include "audio.h"
 #include "stepper.h"
 
-int main(void) {
+  int main(void) {
 
   // Initialize generated peripheral configurations
   cybsp_init();
@@ -38,8 +38,9 @@ int main(void) {
   // drawString("Ode to Joy", 150, 30, 3, 0xf6c3U);
   // drawString("Ode to Joy", 150, 30, 3, 0xf6c3U);
   // showSongBanner("Ode to Joy");
-  showSongBanner("The Victors");
-  setTempo(120);
+  // drawString("", 0, 0, 0, 0);
+  drawBanner("");
+  setTempo(155);
 
   // Enable interrupts after LCD initialization
   TimeHandler_init();

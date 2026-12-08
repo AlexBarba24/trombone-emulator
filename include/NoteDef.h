@@ -37,7 +37,8 @@ typedef enum {
   NOTE_GNAT_5 = 79,
   NOTE_ANAT_5 = 81,
   NOTE_BNAT_5 = 83,
-  // NOTE_CNAT_6
+  NOTE_CNAT_6 = 84,
+  NOTE_DNAT_6 = 86
 } Note;
 
 // Number of notes we support.

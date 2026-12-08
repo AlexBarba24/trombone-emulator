@@ -18,16 +18,15 @@
         //mtb//      macOS  : $HOME/Library/Application Support/Code/User/settings.json
         //mtb//      Linux  : $HOME/.config/Code/User/settings.json
         //mtb//
-        "modustoolbox.toolsPath": "/Users/alex/Applications/ModusToolbox/tools_3.9",
-        "cortex-debug.armToolchainPath": "/Users/alex/Applications/mtb-gcc-arm-eabi/14.2.1/gcc/bin",
-        "cortex-debug.openocdPath": "${config:modustoolbox.toolsPath}/../../ModusToolboxProgtools-1.9/openocd/bin/openocd",
-        "cortex-debug.JLinkGDBServerPath.windows": "/Applications/SEGGER/JLink/JLinkGDBServerCLExe",
-        "cortex-debug.JLinkGDBServerPath.osx": "/Applications/SEGGER/JLink/JLinkGDBServerCLExe",
-        "cortex-debug.JLinkGDBServerPath.linux": "/Applications/SEGGER/JLink/JLinkGDBServerCLExe",
+        "modustoolbox.toolsPath": "C:/Users/JoelLaptop/ModusToolbox/tools_3.9",
+        "cortex-debug.armToolchainPath": "C:/Users/JoelLaptop/Infineon/Tools/mtb-gcc-arm-eabi/14.2.1/gcc/bin",
+        "cortex-debug.openocdPath": "${config:modustoolbox.toolsPath}/../../../../Infineon/Tools/ModusToolboxProgtools-1.9/openocd/bin/openocd.exe",
+        "cortex-debug.JLinkGDBServerPath.windows": "C:/Program Files/SEGGER/JLink_V994/JLinkGDBServerCL.exe",
+        "cortex-debug.JLinkGDBServerPath.osx": "C:/Program Files/SEGGER/JLink_V994/JLinkGDBServerCL.exe",
+        "cortex-debug.JLinkGDBServerPath.linux": "C:/Program Files/SEGGER/JLink_V994/JLinkGDBServerCL.exe",
+        "iis.activeFolder": "trombone-emulator",
         "C_Cpp.intelliSenseEngine": "disabled",
-        "clangd.detectExtensionConflicts": false,
-        "clangd.path": "c:\\Users\\JoelLaptop\\AppData\\Roaming\\Code\\User\\globalStorage\\llvm-vs-code-extensions.vscode-clangd\\install\\23.1.0\\clangd_23.1.0\\bin\\clangd.exe",
-        "iis.activeFolder": "trombone-emulator"
+        "clangd.detectExtensionConflicts": false
     },
     "extensions": {
         "recommendations": [ "marus25.cortex-debug", "infineonag.modustoolbox-for-vscode", "dan-c-underwood.arm" ]

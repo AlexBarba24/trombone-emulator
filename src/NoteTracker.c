@@ -16,7 +16,7 @@
 
 #define MAX_PRESSED_NOTES 5
 #define MAX_NOTE_EVENTS 100
-#define HOLDTIME_THRESHOLD 10
+#define HOLDTIME_THRESHOLD 50
 
 // List of the currently pressed notes.
 Note pressed_notes[MAX_PRESSED_NOTES];
