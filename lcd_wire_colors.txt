@@ -1,0 +1,7 @@
+chip select: orange 
+reset: gray
+dc/rs: blue
+mosi: yellow
+clock: purple
+
+in order: VCC, GND, CS, RESET, DC/RS, MOSI, CLOCK
