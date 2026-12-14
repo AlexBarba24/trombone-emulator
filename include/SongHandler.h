@@ -15,7 +15,8 @@ typedef enum {
   SONG_FIGHT_SONG,
   SONG_JINGLE_BELLS,
   SONG_TRIPPING_UPSTAIRS,
-  SONG_VADER
+  SONG_VADER,
+  SONG_STRESS_TEST
 } SONG;
 
 // Given a raw UART key value, returns true if this key represents a song key.

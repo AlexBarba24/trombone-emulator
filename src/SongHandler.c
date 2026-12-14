@@ -14,6 +14,7 @@
 
 #define SONG_START_COOLDOWN_MS 1000
 static uint32_t last_song_start_timestamp = 0;
+#define HOLDTIME_THRESHOLD 50
 
 // Stores data for a single note in a song, including the note to play and how
 // long to play it.
@@ -213,6 +214,23 @@ static const SongNote vader[] =
 };
 #undef TEMPO_MODIFIER
 
+// #define TEMPO_MODIFIER 1.0f
+// const SongNote stress_test[] = 
+// {
+//   SONG_NOTE(BFLAT_2, SIXTN),
+//   SONG_NOTE(ANAT_2, SIXTN),
+//   SONG_NOTE(AFLAT_2, SIXTN),
+//   SONG_NOTE(GNAT_2, SIXTN),
+//   SONG_NOTE(GFLAT_2, SIXTN),
+//   SONG_NOTE(FNAT_2, SIXTN),
+//   SONG_NOTE(GFLAT_2, SIXTN),
+//   SONG_NOTE(GNAT_2, SIXTN),
+//   SONG_NOTE(AFLAT_2, SIXTN),
+//   SONG_NOTE(ANAT_2, SIXTN),
+//   SONG_NOTE(BFLAT_2, SIXTN)
+// };
+// #undef TEMPO_MODIFIER
+
 static const char* get_song_name(SONG song)
 {
   switch(song)
@@ -277,6 +295,8 @@ bool SongHandler_is_song_note(Note n) {
   return SongHandler_is_song_key((uint8_t)n);
 }
 
+static bool song_note_invoked = false;
+
 SONG SongHandler_note_to_song(Note note) {
   switch (note) {
   case NOTE_FNAT_5:
@@ -304,6 +324,13 @@ SONG SongHandler_note_to_song(Note note) {
 // extern void endNote();
 
 static void invoke_notestart_callbacks() {
+
+  if (active_song[note_idx].duration_on_ms < HOLDTIME_THRESHOLD) {
+        return;
+    }
+
+  song_note_invoked = true;
+
   const Note note = active_song[note_idx].note;
 
   // -- ADD CALLBACKS BELOW THIS LINE --
@@ -313,6 +340,13 @@ static void invoke_notestart_callbacks() {
 }
 
 static void invoke_notestop_callbacks() {
+
+  if (!song_note_invoked) {
+        return;
+    }
+
+  song_note_invoked = false;
+  
   // -- ADD CALLBACKS BELOW THIS LINE --
   note_off();
   endNote();
@@ -412,6 +446,7 @@ void SongHandler_stop_song(void) {
   note_idx = 0;
 }
 
+
 void SongHandler_update(void) {
   if (active_song == NULL) {
     return;
@@ -439,10 +474,11 @@ void SongHandler_update(void) {
     in_note_off_period = false;
 
     // We have more Notes left to play, start the next Note.
-    
+
     // period_start_timestamp = TimeHandler_get_timestamp();
+
     invoke_notestart_callbacks();
-    return;
+  
   }
 
   // If we are currently playing a note and we have passed the note on
